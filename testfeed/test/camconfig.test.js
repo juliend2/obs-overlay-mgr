@@ -62,9 +62,11 @@ test('buildCamBlock creates VAAPI and software variants', () => {
   });
   assert.match(vaapi, /LIBVA_DRIVER_NAME=i965/);
   assert.match(vaapi, /-c:v h264_vaapi/);
+  assert.equal(vaapi.match(/-pkt_size 1471/g).length, 2);
   const software = buildCamBlock({ devicePath: '/dev/v4l/by-id/cam', vaapi: null });
   assert.match(software, /-c:v libx264/);
   assert.doesNotMatch(software, /h264_vaapi/);
+  assert.equal(software.match(/-pkt_size 1471/g).length, 2);
 });
 
 test('patchMediamtxYaml replaces only the marked region', () => {

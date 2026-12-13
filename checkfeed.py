@@ -79,6 +79,23 @@ def probe_rtsp(url: str, expected):
         return True, f"{codec} {w}x{h}"
     return False, f"{codec} {w}x{h} (want {expected[0]}x{expected[1]})"
 
+def probe_picture():
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error",
+           "-rtsp_transport", "tcp", "-i", "rtsp://127.0.0.1:8554/cam",
+           "-an", "-frames:v", "3", "-vf", "fps=10,scale=16:16,format=gray",
+           "-f", "rawvideo", "pipe:1"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, timeout=12)
+    except subprocess.TimeoutExpired:
+        return False, "frame grab timed out"
+    if r.returncode != 0 or not r.stdout:
+        err = (r.stderr or b"").decode(errors="replace").strip().splitlines()
+        return False, f"no frame: {(err[-1] if err else 'no output')[:50]}"
+    peak = max(r.stdout)
+    if peak < 8:
+        return False, f"black frames (peak {peak}/255)"
+    return True, f"picture (peak {peak}/255)"
+
 def probe_v4l2():
     if not os.path.exists(CAM_DEVICE):
         return False, "device not found"
@@ -119,7 +136,8 @@ def probe_log():
         issues = []
         if "Device or resource busy" in content: issues.append("Device busy")
         if "Input/output error" in content: issues.append("I/O error")
-        if "RTP packets are too big" in content: issues.append("RTP oversize")
+        # "RTP packets are too big ... remuxing" is informational: MediaMTX
+        # splits packets harmlessly. Do not report it as a feed failure.
         if "invalid FU-A" in content or "RTP packets lost" in content:
             issues.append("RTP corrupt")
         return (False, ", ".join(issues)) if issues else (True, "clean")
@@ -131,6 +149,7 @@ CHECKS = [
     Check("RTSP :8554", "RTSP listener", lambda: probe_port(8554)),
     Check("WebRTC :8889", "WHEP listener", lambda: probe_port(8889)),
     Check("Cam stream", "rtsp /cam → 1280x720", lambda: probe_rtsp("rtsp://127.0.0.1:8554/cam", EXPECTED_CAM_RES)),
+    Check("Cam picture", "not black / HDMI signal", probe_picture),
     Check("Test stream", "rtsp /test → 854x480", lambda: probe_rtsp("rtsp://127.0.0.1:8554/test", EXPECTED_TEST_RES)),
     Check("V4L2 device", "Cam Link node free/held", probe_v4l2),
     Check("USB device", "Elgato on bus", probe_usb),
@@ -145,6 +164,7 @@ CHECK_ADVICE = {
     "RTSP :8554": "Check if another process is using port 8554 with 'lsof -i :8554'",
     "WebRTC :8889": "Ensure no other app is using port 8889",
     "Cam stream": "Check if ffmpeg is running with 'pgrep -af ffmpeg'",
+    "Cam picture": "HDMI source is black/asleep (or HDCP). Wake it; unplug/replug the Cam Link after a screen lock.",
     "Test stream": "Verify test source is running with './start.sh'",
     "V4L2 device": "Unplug and replug the Cam Link USB device",
     "USB device": "Check USB connection or try a different USB port",
@@ -294,7 +314,7 @@ class FeedTUI:
             self.tail.stop()
 
 if __name__ == "__main__":
-    for dep in ("ffprobe", "pgrep", "ss", "fuser", "lsusb"):
+    for dep in ("ffmpeg", "ffprobe", "pgrep", "ss", "fuser", "lsusb"):
         if subprocess.run(["which", dep], capture_output=True).returncode != 0:
             sys.exit(f"missing dependency: {dep}")
     FeedTUI().run()

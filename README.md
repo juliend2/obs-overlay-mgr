@@ -167,6 +167,44 @@ frames, use the `smooth` path from the `/manager` query-parameter table above
 Note that a black source in OBS is almost never a performance problem — check
 **Network Buffering** first, per the steps above.
 
+## Black picture even though the stream is up
+
+A black OBS source can mean two different things:
+
+1. **OBS never starts reading** — the Media Source is 0x0 and the stream is
+   fine. Fix **Network Buffering** (see above).
+2. **The stream is valid, but every frame is black.** `/cam` can return H.264
+   1280x720 at 30 fps while the capture card is sending black pixels. In that
+   case OBS is correctly displaying what it receives; the problem is upstream
+   of OBS.
+
+`python3 checkfeed.py` reports this as **Cam picture: black frames**. To check
+from a shell:
+
+```bash
+ffmpeg -v error -rtsp_transport tcp -i rtsp://127.0.0.1:8554/cam \
+  -frames:v 1 -vf scale=16:16,format=gray -f rawvideo - \
+  | od -An -tu1
+```
+
+If every value is `0`, the HDMI input is blank/asleep, HDCP-protected, or the
+Cam Link is stuck (common after a screensaver/screen lock). Wake the source
+device and unplug/replug the Cam Link; the feed should come back immediately.
+This is separate from the RTP line below.
+
+The MediaMTX line:
+
+```
+INF [path cam] RTP packets are too big (1460 > 1459), remuxing them into smaller ones
+```
+
+is informational, not a decode failure: MediaMTX is repacketizing to fit
+`udpMaxPayloadSize`. MediaMTX requires that value to be **less than 1472**, so
+the config uses the maximum, `1471` — 12 bytes of RTP header plus 1459 bytes of
+payload. ffmpeg's RTSP muxer defaults to a 1472-byte packet (1460-byte payload),
+one byte too large, so every publish command passes `-pkt_size 1471`. If the log
+line comes back, check that the path's ffmpeg command still has that option.
+
 ## Plugging in an HDMI capture card
 
 A USB HDMI stick (game console, camera, or another laptop going in) shows up as

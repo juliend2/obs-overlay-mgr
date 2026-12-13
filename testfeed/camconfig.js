@@ -104,7 +104,7 @@ export function buildCamBlock({ devicePath, vaapi }) {
     runOnDemand: >
       ffmpeg -hide_banner -loglevel error
       ${camEncoder}
-      -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/cam
+      -f rtsp -rtsp_transport tcp -pkt_size 1471 rtsp://127.0.0.1:8554/cam
     runOnDemandRestart: true
     runOnDemandCloseAfter: 10s
 
@@ -113,7 +113,7 @@ export function buildCamBlock({ devicePath, vaapi }) {
       ffmpeg -hide_banner -loglevel error
       -rtsp_transport tcp -i rtsp://127.0.0.1:8554/cam
       ${previewEncoder}
-      -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/cam-preview
+      -f rtsp -rtsp_transport tcp -pkt_size 1471 rtsp://127.0.0.1:8554/cam-preview
     runOnDemandRestart: true
     runOnDemandCloseAfter: 10s`;
 }
