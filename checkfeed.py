@@ -26,8 +26,8 @@ from rich.live import Live
 from rich.align import Align
 
 # ─── Config ─────────────────────────────────────────────────────────────────
-TESTFEED_DIR = Path(__file__).parent / "testfeed"
-LOG_PATHS = [Path("/tmp/mediamtx.log"), TESTFEED_DIR / "mediamtx.log"]
+FEED_DIR = Path(__file__).parent / "feed"
+LOG_PATHS = [Path("/tmp/mediamtx.log"), FEED_DIR / "mediamtx.log"]
 CAM_DEVICE = "/dev/v4l/by-id/usb-Elgato_Cam_Link_4K_0004FC2E0A000-video-index0"
 EXPECTED_CAM_RES = (1280, 720)
 EXPECTED_TEST_RES = (854, 480)

@@ -1,4 +1,4 @@
-# testfeed — synthetic video sources for testing
+# feed — synthetic video sources for testing
 
 Overlays need something moving underneath them. This directory generates test
 video locally so you don't need a camera or a live stream to work on the
@@ -72,9 +72,9 @@ For the manual setup:
 
 1. Plug in the stick. The `cam` path reads it via the stable by-id alias
    (`/dev/v4l/by-id/usb-Elgato_Cam_Link_4K_*-video-index0`), so plug order and
-   port don't matter — adjust `testfeed/mediamtx.yml` if you swap to a
+   port don't matter — adjust `feed/mediamtx.yml` if you swap to a
    different card (`ls /dev/v4l/by-id/`).
-2. Start the feed as usual: `cd testfeed && ./start.sh`
+2. Start the feed as usual: `cd feed && ./start.sh`
 3. OBS: add **+ → Media Source**
    - uncheck "Local file"
    - Input: `rtsp://127.0.0.1:8554/cam`

@@ -1,7 +1,7 @@
 /overlay-manager/overlay-preview.html
 /overlay-manager/overlay-live.html
 /overlay-manager/layers-state.json
-/testfeed/mediamtx
+/feed/mediamtx
 *.swp
 overlay.html
 __pycache__

@@ -64,7 +64,7 @@ never holds the capture card open.
 | `/manager?stream=1&path=cam` | live WebRTC video, full 720p                               |
 | `/manager?preview=off`       | staging pane overlay-only (no camera)                      |
 
-`?path=` picks any path in `testfeed/mediamtx.yml`: with `?stream=1` it is the
+`?path=` picks any path in `feed/mediamtx.yml`: with `?stream=1` it is the
 WebRTC feed, otherwise the snapshot source. We assume Chromium, which plays
 H.264 over WebRTC (see "Codec" in the top-level README).
 
@@ -108,6 +108,6 @@ close frames) are just drained and ignored.
 retries the WebSocket every 2s, so you don't have to touch the Browser Source
 in OBS afterwards.
 
-**Port 8081**, not 8000, so it doesn't collide with `testfeed/`'s dev server
+**Port 8081**, not 8000, so it doesn't collide with `feed/`'s dev server
 if you're running both at once.
 

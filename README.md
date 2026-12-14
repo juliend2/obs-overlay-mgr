@@ -9,12 +9,15 @@ touching OBS. One dependency-free Node process serves the viewer OBS points
 at, a manager page you edit from, and a WebSocket that pushes updates. See
 `overlay-manager/README.md`.
 
-## `testfeed/` — synthetic video sources for testing
+See `overlay-manager/README.md`.
 
-Overlays need something moving underneath them. `testfeed/` generates test video
+## `feed/` — synthetic video sources for testing
+
+Overlays need something moving underneath them in OBS. 
+`feed/` generates test video
 locally so you don't need a camera or a live stream to work on the compositing —
 or plug in an HDMI capture stick and feed one real signal to OBS and the browser
-at the same time (see `testfeed/README.md`).
+at the same time (see `feed/README.md`).
 
 Three transports, in decreasing order of usefulness:
 
@@ -31,12 +34,12 @@ sudo apt install ffmpeg
 
 # MediaMTX is gitignored (53 MB) — fetch it once:
 curl -sSL https://github.com/bluenviron/mediamtx/releases/download/v1.20.1/mediamtx_v1.20.1_linux_amd64.tar.gz \
-  | tar -xz -C testfeed mediamtx
+  | tar -xz -C feed mediamtx
 ```
 
 ## Running it
 
-1. `cd testfeed && ./start.sh` (`start.sh` runs MediaMTX.)
+1. `cd feed && ./start.sh` (`start.sh` runs MediaMTX.)
 2. go to http://127.0.0.1:8000/webrtc.html
 3. then, in OBS, add a Source > Media > 
     - uncheck "Local file"
@@ -50,7 +53,7 @@ curl -sSL https://github.com/bluenviron/mediamtx/releases/download/v1.20.1/media
 node --test overlay-manager/test/
 ```
 
-Add your own in `testfeed/mediamtx.yml`. Any ffmpeg `lavfi` source works:
+Add your own in `feed/mediamtx.yml`. Any ffmpeg `lavfi` source works:
 `testsrc`, `smptebars`, `mandelbrot`, `life`.
 
 ## `/manager` Query Parameters
@@ -73,7 +76,7 @@ combined unless noted otherwise.
 | `/manager?preview=off` | Hides the camera behind the staging overlay pane | The staging pane shows overlay content only |
 | `/manager?path=test&preview=off` | Combines a selected snapshot source with the staging camera disabled | `stream=1` may also be added for live mode |
 
-The `path` value selects a path configured in `testfeed/mediamtx.yml`. It can
+The `path` value selects a path configured in `feed/mediamtx.yml`. It can
 refer to any valid MediaMTX path name, including paths added by you. Without
 `stream=1`, the path is used as the source for the low-cost JPEG snapshot. With
 `stream=1`, it is played as live WebRTC video. The manager targets Chromium;
@@ -211,14 +214,14 @@ A USB HDMI stick (game console, camera, or another laptop going in) shows up as
 a device file — `/dev/video0` — that continuously produces pictures. Only one
 program can read it at a time, so nothing reads it directly: one ffmpeg reads
 the card and publishes to MediaMTX, which fans the feed out to OBS and the
-browser simultaneously. The `cam` path in `testfeed/mediamtx.yml` is set up for
-this; see `testfeed/README.md` for the full explanation.
+browser simultaneously. The `cam` path in `feed/mediamtx.yml` is set up for
+this; see `feed/README.md` for the full explanation.
 
 For the quick path, run `make camconfig`. It detects the Elgato Cam Link,
 checks the USB link speed, probes VAAPI when `vainfo` is available, and updates
-only the generated camera section of `testfeed/mediamtx.yml`. If `vainfo` is
+only the generated camera section of `feed/mediamtx.yml`. If `vainfo` is
 missing or no usable GPU encoder is found, it generates a software encoding
-configuration instead. It does not restart MediaMTX; restart `testfeed/start.sh`
+configuration instead. It does not restart MediaMTX; restart `feed/start.sh`
 after reviewing the generated config.
 
 1. **Identify the device** (one-time): run `v4l2-ctl --list-devices`
@@ -230,7 +233,7 @@ after reviewing the generated config.
    port.** On a USB 2.0 port (480 Mbps) the card still enumerates and reports
    its modes, but never delivers a frame — check the negotiated speed with
    `lsusb -t` (you want `5000M`, not `480M`).
-2. **Start the feed:** `cd testfeed && ./start.sh`
+2. **Start the feed:** `cd feed && ./start.sh`
 3. **In OBS: + → Media Source**
    - uncheck **Local File**
    - **Input:** `rtsp://127.0.0.1:8554/cam`

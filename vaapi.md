@@ -36,7 +36,7 @@ Hardware accelerated", and how to actually fix it.
 
 ## Verifying on the affected machine
 
-`testfeed/camconfig.js` automatically performs this probe when `vainfo` is
+`feed/camconfig.js` automatically performs this probe when `vainfo` is
 installed. If `vainfo` is missing, it fails gracefully and generates a
 software-encoding configuration; the commands below remain useful for
 diagnosing a machine where VAAPI probing fails.

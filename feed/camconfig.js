@@ -165,7 +165,7 @@ function parseArgs(argv) {
       args.device = argv[++index];
       if (!args.device) throw new Error('--device requires a path');
     } else if (arg === '--help' || arg === '-h') {
-      console.log('Usage: node testfeed/camconfig.js [--dry-run] [--device <path>] [--force-software]');
+      console.log('Usage: node feed/camconfig.js [--dry-run] [--device <path>] [--force-software]');
       return null;
     } else {
       throw new Error(`Unknown option: ${arg}`);
