@@ -19,7 +19,6 @@ cat <<MSG
           http://127.0.0.1:8000/webrtc.html?path=smooth      h264 640x360@30
           http://127.0.0.1:8000/webrtc.html?path=mandelbrot  h264 854x480@25
   canvas  http://127.0.0.1:8000/
-  mjpeg   http://127.0.0.1:8000/mjpeg.html           (needs ./feed.sh separately)
 
   obs     + > Media Source > Create new, then:
             Local File        unchecked

@@ -4,13 +4,12 @@ Overlays need something moving underneath them. This directory generates test
 video locally so you don't need a camera or a live stream to work on the
 compositing. See the top-level README for dependencies and how to run it.
 
-Three transports, in decreasing order of usefulness:
+Two transports, in decreasing order of usefulness:
 
 |            | URL            | Needs             | Latency                |
 |------------|----------------|-------------------|------------------------|
 | **WebRTC** | `/webrtc.html` | MediaMTX + ffmpeg | sub-second             |
 | **Canvas** | `/`            | nothing           | n/a (rendered in-page) |
-| **MJPEG**  | `/mjpeg.html`  | ffmpeg            | ~1s, single viewer     |
 
 ---
 

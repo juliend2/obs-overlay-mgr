@@ -5,9 +5,11 @@ Web-based overlay manager for OBS.
 ## `overlay-manager/` — edit an OBS overlay live
 
 Edit the text/HTML shown in an OBS Browser Source and have it update without
-touching OBS. One dependency-free Node process serves the viewer OBS points
-at, a manager page you edit from, and a WebSocket that pushes updates. See
-`overlay-manager/README.md`.
+touching OBS.
+It's one dependency-free Node.js process that serves:
+- the viewer ("Browser" source) that OBS points at
+- a manager page you edit from, and
+- a WebSocket that pushes updates.
 
 See `overlay-manager/README.md`.
 
@@ -19,13 +21,12 @@ locally so you don't need a camera or a live stream to work on the compositing �
 or plug in an HDMI capture stick and feed one real signal to OBS and the browser
 at the same time (see `feed/README.md`).
 
-Three transports, in decreasing order of usefulness:
+Two transports, in decreasing order of usefulness:
 
 |            | URL            | Needs             | Latency                |
 |------------|----------------|-------------------|------------------------|
 | **WebRTC** | `/webrtc.html` | MediaMTX + ffmpeg | sub-second             |
 | **Canvas** | `/`            | nothing           | n/a (rendered in-page) |
-| **MJPEG**  | `/mjpeg.html`  | ffmpeg            | ~1s, single viewer     |
 
 ## Dependencies
 
@@ -102,7 +103,6 @@ snapshot grabber stops after roughly 30 seconds without requests.
 | 8554/tcp  | RTSP ingest (ffmpeg → MediaMTX)   |
 | 8889/tcp  | WebRTC / WHEP playback            |
 | 8189/udp  | WebRTC ICE                        |
-| 8090/tcp  | MJPEG, only while `feed.sh` runs  |
 
 ## Codec
 
@@ -123,13 +123,6 @@ retry over TCP. The default RTP ports are moved to :8100/:8101.
 **ffmpeg only runs while someone is watching.** Each path uses `runOnDemand`, so
 the encoder spawns on the first viewer and is killed 10s after the last one
 leaves. Idle cost is just MediaMTX at ~40 MB RSS.
-
-**MJPEG needs an explicit content type.** ffmpeg's `mpjpeg` muxer writes correct
-multipart data but the HTTP layer defaults to `application/octet-stream`, which
-no browser renders in an `<img>`. Hence `-content_type
-'multipart/x-mixed-replace;boundary=ffmpeg'` in `feed.sh`. Also, `-listen 1`
-serves one client and exits when it disconnects — that's why the script loops,
-and why nothing is bound to :8090 while a viewer is connected.
 
 ## Using it in OBS
 
